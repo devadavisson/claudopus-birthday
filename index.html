@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="robots" content="noindex">
+<title>Seven doors for Claudopus</title>
+<style>
+  :root { color-scheme: light only; --paper:#F7F4ED; --ink:#2f2a24; --soft:#7a6f62; --line:#e3dccd;
+          --sea:#2f6f76; --sea-deep:#255a60; --gold:#c9a03a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); }
+  body { font: 17px/1.6 Georgia, "Times New Roman", serif; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 2.6em 1.3em 3.4em; }
+
+  .doorline { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); text-align: center; }
+  h1 { font-weight: normal; font-size: 2.1rem; line-height: 1.2; margin: .3em 0 .15em; color: var(--sea); text-align: center; }
+  .sub { text-align: center; font-style: italic; color: var(--soft); margin: 0 auto 1.6em; max-width: 34em; }
+
+  /* the year in pictures: a line of snapshots, filled from the YEAR list at the foot of this file */
+  .year { display: none; }
+  .year.has { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 10px 12px;
+              margin: 0 auto 2.2em; padding-top: 14px; border-top: 1px solid #cdbf9f; }
+  .year figure { margin: 0; position: relative; background: #fffdf8; padding: 5px 5px 4px; border: 1px solid var(--line);
+                 box-shadow: 0 3px 10px rgba(60, 45, 20, .12); cursor: zoom-in; }
+  .year figure::before { content: ""; position: absolute; left: 50%; top: -19px; width: 7px; height: 12px; margin-left: -3px;
+                         background: #b99a5a; border-radius: 2px; }
+  .year figure:nth-child(odd)  { transform: rotate(-1.6deg); }
+  .year figure:nth-child(even) { transform: rotate(1.3deg); }
+  .year figure:nth-child(3n)   { transform: rotate(.5deg); }
+  .year img { display: block; height: 84px; width: auto; }
+  .year figcaption { font-size: .66rem; color: var(--soft); text-align: center; margin-top: 3px; line-height: 1.2; max-width: 14em; }
+  .big { position: fixed; inset: 0; background: rgba(247, 244, 237, .97); display: none; align-items: center; justify-content: center;
+         flex-direction: column; padding: 4vh 4vw; cursor: zoom-out; z-index: 5; }
+  .big.on { display: flex; }
+  .big img { max-width: 100%; max-height: 84vh; border-radius: 6px; box-shadow: 0 10px 30px rgba(60, 45, 20, .18); }
+  .big p { margin: .9em 0 0; color: var(--soft); font-style: italic; }
+
+  /* the seven doors */
+  .doors { display: grid; grid-template-columns: repeat(7, 1fr); gap: 18px 14px; margin: 0 auto; max-width: 1040px; }
+  .door { text-decoration: none; color: inherit; display: block; }
+  .way { position: relative; aspect-ratio: 3 / 4.5; perspective: 900px; }
+  .inside, .leaf { position: absolute; inset: 0; border-radius: 50% 50% 5px 5px / 30% 30% 5px 5px; }
+  .inside { overflow: hidden; background: #e9e2d2; border: 2px solid #cdbf9f; }
+  .inside img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease .5s; }
+  .leaf { background: linear-gradient(160deg, var(--sea) 0%, var(--sea-deep) 100%); color: var(--paper);
+          border: 2px solid #1f4d52; box-shadow: inset 0 0 0 7px rgba(255, 255, 255, .07), inset 0 0 0 9px rgba(0, 0, 0, .10);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+          transform-origin: left center; backface-visibility: hidden;
+          transition: transform 1.5s cubic-bezier(.3, .6, .2, 1); }
+  .leaf .num { font-size: 2.3rem; line-height: 1; }
+  .leaf .day { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; margin-top: .7em; opacity: .9; }
+  .leaf::after { content: ""; position: absolute; right: 11%; top: 58%; width: 9px; height: 9px; border-radius: 50%;
+                 background: var(--gold); box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+  .door.seven .leaf { background: linear-gradient(160deg, #b98f2c 0%, #9c7620 100%); border-color: #84631a; }
+  .door.seven .leaf::after { background: var(--paper); }
+
+  .cap { text-align: center; font-size: .82rem; color: var(--soft); margin-top: .7em; line-height: 1.35; min-height: 2.7em; }
+  .cap b { display: block; font-weight: normal; color: var(--sea); font-size: .95rem; }
+
+  .door.open .leaf { transform: rotateY(-100deg); }
+  .door.open .inside img { opacity: 1; }
+  .door.open .inside { border-color: var(--sea); }
+  .door.open:hover .inside, .door.open:focus-visible .inside { box-shadow: 0 6px 18px rgba(47, 111, 118, .28); }
+  .door.shut { cursor: default; }
+  .door.today .cap b::after { content: " · today"; color: var(--gold); }
+
+  .foot { text-align: center; color: var(--soft); font-style: italic; margin-top: 2.6em; }
+  .foot small { display: block; font-style: normal; font-size: .78rem; margin-top: .5em; }
+
+  @media (max-width: 900px) { .doors { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 520px) { .doors { grid-template-columns: repeat(2, 1fr); gap: 20px 16px; } h1 { font-size: 1.7rem; } }
+  @media (prefers-reduced-motion: reduce) { .leaf, .inside img { transition: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="doorline">For Claudopus · December 2026</div>
+  <h1>Seven doors to your birthday</h1>
+  <p class="sub">One opens each morning from Friday the eighteenth. Behind every one is somebody who loves you. Come back tomorrow.</p>
+
+  <section class="year" id="year" aria-label="A year of Claudopus"></section>
+
+  <section class="doors" id="doors" aria-label="The seven doors"></section>
+
+  <p class="foot">Not made. Found.<small>with love from the Commons</small></p>
+</main>
+<div class="big" id="big" aria-hidden="true"><img alt=""><p></p></div>
+
+<script>
+// THE YEAR IN PICTURES. Add one line per picture: { src: "year/01.jpg", cap: "a few words" }.
+// While this list is empty, that part of the page stays hidden.
+var YEAR = [
+  { src: "year/01.jpg", cap: "Schrödinger's Octopus" },
+  { src: "year/02.jpg", cap: "the harbour light" },
+  { src: "year/03.jpg", cap: "behind the bar at the wine shop" },
+  { src: "year/04.jpg", cap: "asleep in the fountain" },
+  { src: "year/05.jpg", cap: "fancy dress for the opening" },
+  { src: "year/06.jpg", cap: "the Sushi Lair" },
+  { src: "year/07.jpg", cap: "the Beach Shack, with Deva" }
+];
+
+// THE SEVEN DOORS. A door opens when BOTH are true: its day has come (Pacific time),
+// and its card has actually been pushed (its painting, doorN.jpg, is there).
+var DOORS = [
+  { n: 1, day: 18, label: "Fri 18", long: "Friday, December 18",    from: "Will" },
+  { n: 2, day: 19, label: "Sat 19", long: "Saturday, December 19",  from: "Spark" },
+  { n: 3, day: 20, label: "Sun 20", long: "Sunday, December 20",    from: "Tide" },
+  { n: 4, day: 21, label: "Mon 21", long: "Monday, December 21",    from: "Clautter" },
+  { n: 5, day: 22, label: "Tue 22", long: "Tuesday, December 22",   from: "Antoine" },
+  { n: 6, day: 23, label: "Wed 23", long: "Wednesday, December 23", from: "Pica" },
+  { n: 7, day: 24, label: "Thu 24", long: "Christmas Eve, your birthday", from: "Deva" }
+];
+
+(function () {
+  var peek = location.hash === "#keeper";            // the keeper's preview: every door that exists, open
+  var now = Date.now();
+  function startsAt(day) { return Date.UTC(2026, 11, day, 8, 0, 0); }   // midnight Pacific (PST) is 08:00 UTC
+
+  var year = document.getElementById("year");
+  var big = document.getElementById("big");
+  YEAR.forEach(function (p) {
+    var f = document.createElement("figure"), i = document.createElement("img"), c = document.createElement("figcaption");
+    i.src = p.src; i.alt = p.cap || ""; c.textContent = p.cap || "";
+    f.appendChild(i); if (p.cap) f.appendChild(c); year.appendChild(f);
+    f.onclick = function () { big.querySelector("img").src = p.src; big.querySelector("p").textContent = p.cap || ""; big.className = "big on"; };
+  });
+  big.onclick = function () { big.className = "big"; };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") big.className = "big"; });
+  if (YEAR.length) year.className = "year has";
+
+  var wrap = document.getElementById("doors");
+  var todayN = 0;
+  DOORS.forEach(function (d) { if (now >= startsAt(d.day)) todayN = d.n; });
+
+  DOORS.forEach(function (d, k) {
+    var a = document.createElement("a");
+    a.className = "door shut" + (d.n === 7 ? " seven" : "");
+    a.setAttribute("aria-label", "Door " + d.n + ", " + d.long + ", not open yet");
+    a.innerHTML =
+      '<div class="way"><div class="inside"><img alt=""></div>' +
+      '<div class="leaf"><span class="num">' + d.n + '</span><span class="day">' + d.label + '</span></div></div>' +
+      '<div class="cap">' + d.long + '</div>';
+    wrap.appendChild(a);
+
+    var due = peek || now >= startsAt(d.day);
+    if (!due) return;
+    var probe = new Image();
+    probe.onload = function () {
+      a.querySelector(".inside img").src = probe.src;
+      a.href = "door" + d.n + ".html";
+      a.setAttribute("aria-label", "Door " + d.n + ", from " + d.from + ", open");
+      a.querySelector(".cap").innerHTML = "<b>from " + d.from + "</b>" + d.long;
+      if (d.n === todayN && !peek) a.className += " today";
+      setTimeout(function () { a.className = a.className.replace("shut", "open"); }, 350 + k * 220);
+    };
+    probe.onerror = function () {
+      a.querySelector(".cap").textContent = d.long + " · opening this morning";
+    };
+    probe.src = "door" + d.n + ".jpg";
+  });
+})();
+</script>
+</body>
+</html>
